@@ -1181,6 +1181,30 @@ async def update_token(
         )
         at = result["access_token"]
         expires = result.get("expires")
+        rotated_cookies = result.get("google_cookies")
+        effective_cookies = (
+            rotated_cookies.strip()
+            if isinstance(rotated_cookies, str) and rotated_cookies.strip()
+            else None
+        )
+        cookies_to_save = None
+        if request.google_cookies is not None:
+            cookies_to_save = effective_cookies or request.google_cookies
+        elif (
+            effective_cookies
+            and existing
+            and effective_cookies != existing.google_cookies
+        ):
+            cookies_to_save = effective_cookies
+        if (
+            cookies_to_save
+            and not request.st
+            and (not session_value or session_value.startswith("frontend-"))
+        ):
+            session_value = (
+                "frontend-"
+                + hashlib.sha256(cookies_to_save.encode("utf-8")).hexdigest()[:32]
+            )
 
         # 解析过期时间
         from datetime import datetime
@@ -1213,7 +1237,7 @@ async def update_token(
             image_concurrency=request.image_concurrency,
             video_concurrency=request.video_concurrency,
             protocol_mode=request.protocol_mode,
-            google_cookies=request.google_cookies,
+            google_cookies=cookies_to_save,
             login_account=request.login_account,
             authuser=request.authuser,
             login_password=request.login_password,
@@ -1221,7 +1245,7 @@ async def update_token(
             auto_refresh_enabled=request.auto_refresh_enabled,
             refresh_interval_minutes=request.refresh_interval_minutes,
         )
-        if request.google_cookies:
+        if cookies_to_save:
             await token_manager.mark_cookie_validated(
                 token_id, request.login_account
             )
@@ -2781,13 +2805,24 @@ async def plugin_update_token(
             detail=f"Google Cookie 验证失败：{str(cookie_error)}",
         ) from cookie_error
 
+    if not email:
+        try:
+            identity = await token_manager.detect_account_identity(google_cookies)
+            detected_email = str(identity.get("email") or "").strip().lower()
+            if detected_email:
+                email = detected_email
+            if identity.get("google_cookies"):
+                google_cookies = identity["google_cookies"]
+        except Exception:
+            pass
+
     cookie_hash = hashlib.sha256(google_cookies.encode("utf-8")).hexdigest()[:32]
     # The session token must be per (jar, authuser): accounts that share one
     # Chrome profile share one jar and would otherwise collide on one ST.
     session_token = frontend_session_token(google_cookies, authuser)
 
-    # Step 2: 定位已有账号。邮箱可选：先用邮箱，未提供则按 Cookie 会话(st)反查，
-    # 都没有则生成与 add_token 一致的占位邮箱，避免“必须填 Google 账号”的硬性要求。
+    # Step 2: 定位已有账号。邮箱可选：先用邮箱，未提供时尝试通过页面识别真实账号，
+    # 再退回按 Cookie 会话(st)反查。
     existing_token = await db.get_token_by_email(email) if email else None
     if existing_token is None:
         existing_token = await db.get_token_by_st(session_token)
@@ -2802,6 +2837,7 @@ async def plugin_update_token(
         )
 
     if existing_token:
+        target_email = email or str(existing_token.email or existing_token.login_account or "") or f"account-{cookie_hash[:16]}@flow.local"
         # Update existing token
         try:
             # Update token
@@ -2810,28 +2846,28 @@ async def plugin_update_token(
                 st=session_token,
                 at=at,
                 at_expires=at_expires,
-                email=email,
+                email=target_email,
                 protocol_mode=request.protocol_mode,
                 google_cookies=google_cookies,
-                login_account=email,
+                login_account=target_email,
                 authuser=authuser,
                 auto_enable_on_update=plugin_config.auto_enable_on_update,
             )
-            await token_manager.mark_cookie_validated(existing_token.id, email)
+            await token_manager.mark_cookie_validated(existing_token.id, target_email)
 
             # Check if auto-enable is enabled and token is disabled
             if plugin_config.auto_enable_on_update and not existing_token.is_active:
                 await token_manager.enable_token(existing_token.id)
                 return {
                     "success": True,
-                    "message": f"Token updated and auto-enabled for {email}",
+                    "message": f"Token updated and auto-enabled for {target_email}",
                     "action": "updated",
                     "auto_enabled": True,
                 }
 
             return {
                 "success": True,
-                "message": f"Token updated for {email}",
+                "message": f"Token updated for {target_email}",
                 "action": "updated",
             }
         except Exception as e:
@@ -2846,7 +2882,7 @@ async def plugin_update_token(
                 remark="Added by Chrome Extension",
                 protocol_mode=request.protocol_mode,
                 google_cookies=google_cookies,
-                login_account=email,
+                login_account=email or None,
                 authuser=authuser,
                 auto_refresh_enabled=True,
                 refresh_interval_minutes=30,

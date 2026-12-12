@@ -22,63 +22,123 @@ from ..core.logger import debug_logger
 IMAGE_BASE_MODELS = {
     # Gemini 3.0 Pro (GEM_PIX_2)
     "gemini-3.0-pro-image": "gemini-3.0-pro-image",
+    "nano-banana-pro": "gemini-3.0-pro-image",
     # Nano Banana 2.1, with the existing Gemini 3.1 alias retained.
     "gemini-3.1-flash-image": "gemini-3.1-flash-image",
+    "nano-banana-2.1": "gemini-3.1-flash-image",
+    "nano-banana-3": "gemini-3.1-flash-image-thinking-medium",
     "gemini-3.1-flash-lite-image": "gemini-3.1-flash-lite-image",
+    "nano-banana-2-lite": "gemini-3.1-flash-lite-image",
+    # Thinking variants (BELUGA_THINKING_LOW / MED / HIGH)
+    "gemini-3.1-flash-image-thinking-low": "gemini-3.1-flash-image-thinking-low",
+    "gemini-3.1-flash-image-thinking-medium": "gemini-3.1-flash-image-thinking-medium",
+    "gemini-3.1-flash-image-thinking-high": "gemini-3.1-flash-image-thinking-high",
 }
+
+ALL_IMAGE_ASPECTS = [
+    "landscape",
+    "portrait",
+    "square",
+    "four-three",
+    "three-four",
+    "two-three",
+    "three-two",
+    "four-five",
+    "five-four",
+    "ultrawide",
+    "one-four",
+    "four-one",
+    "one-eight",
+    "eight-one",
+]
 
 # ──────────────────────────────────────────────
 # aspectRatio 转换映射
 # 支持 Gemini 原生格式 ("16:9") 和内部格式 ("landscape")
 # ──────────────────────────────────────────────
 ASPECT_RATIO_MAP = {
-    # Gemini 标准 ratio 格式
+    # Gemini 标准 ratio 格式 (全部 14 种)
     "16:9": "landscape",
     "9:16": "portrait",
     "1:1": "square",
     "4:3": "four-three",
     "3:4": "three-four",
+    "2:3": "two-three",
+    "3:2": "three-two",
+    "4:5": "four-five",
+    "5:4": "five-four",
+    "21:9": "ultrawide",
+    "1:4": "one-four",
+    "4:1": "four-one",
+    "1:8": "one-eight",
+    "8:1": "eight-one",
     # 英文名直接映射
     "landscape": "landscape",
     "portrait": "portrait",
     "square": "square",
     "four-three": "four-three",
     "three-four": "three-four",
+    "two-three": "two-three",
+    "three-two": "three-two",
+    "four-five": "four-five",
+    "five-four": "five-four",
+    "ultrawide": "ultrawide",
+    "one-four": "one-four",
+    "four-one": "four-one",
+    "one-eight": "one-eight",
+    "eight-one": "eight-one",
     "four_three": "four-three",
     "three_four": "three-four",
+    "two_three": "two-three",
+    "three_two": "three-two",
+    "four_five": "four-five",
+    "five_four": "five-four",
+    "one_four": "one-four",
+    "four_one": "four-one",
+    "one_eight": "one-eight",
+    "eight_one": "eight-one",
     # 大写形式
     "LANDSCAPE": "landscape",
     "PORTRAIT": "portrait",
     "SQUARE": "square",
+    "ULTRAWIDE": "ultrawide",
+    # Flow 枚举全称
+    "IMAGE_ASPECT_RATIO_SQUARE": "square",
+    "IMAGE_ASPECT_RATIO_PORTRAIT": "portrait",
+    "IMAGE_ASPECT_RATIO_LANDSCAPE": "landscape",
+    "IMAGE_ASPECT_RATIO_16_9": "landscape",
+    "IMAGE_ASPECT_RATIO_PORTRAIT_THREE_FOUR": "three-four",
+    "IMAGE_ASPECT_RATIO_LANDSCAPE_FOUR_THREE": "four-three",
+    "IMAGE_ASPECT_RATIO_PORTRAIT_TWO_THREE": "two-three",
+    "IMAGE_ASPECT_RATIO_LANDSCAPE_THREE_TWO": "three-two",
+    "IMAGE_ASPECT_RATIO_PORTRAIT_FOUR_FIVE": "four-five",
+    "IMAGE_ASPECT_RATIO_LANDSCAPE_FIVE_FOUR": "five-four",
+    "IMAGE_ASPECT_RATIO_ULTRAWIDE": "ultrawide",
+    "IMAGE_ASPECT_RATIO_PORTRAIT_ONE_FOUR": "one-four",
+    "IMAGE_ASPECT_RATIO_LANDSCAPE_FOUR_ONE": "four-one",
+    "IMAGE_ASPECT_RATIO_PORTRAIT_ONE_EIGHT": "one-eight",
+    "IMAGE_ASPECT_RATIO_LANDSCAPE_EIGHT_ONE": "eight-one",
 }
 
 # 每个基础模型支持的 aspectRatio 列表
 # 如果请求的 ratio 不在支持列表中，降级到默认值
 MODEL_SUPPORTED_ASPECTS = {
-    "gemini-3.0-pro-image": [
-        "landscape",
-        "portrait",
-        "square",
-        "four-three",
-        "three-four",
-    ],
-    "gemini-3.1-flash-image": [
-        "landscape",
-        "portrait",
-        "square",
-        "four-three",
-        "three-four",
-    ],
-    "gemini-3.1-flash-lite-image": [
-        "landscape", "portrait", "square", "four-three", "three-four",
-    ],
+    "gemini-3.0-pro-image": list(ALL_IMAGE_ASPECTS),
+    "gemini-3.1-flash-image": list(ALL_IMAGE_ASPECTS),
+    "gemini-3.1-flash-lite-image": list(ALL_IMAGE_ASPECTS),
+    "gemini-3.1-flash-image-thinking-low": list(ALL_IMAGE_ASPECTS),
+    "gemini-3.1-flash-image-thinking-medium": list(ALL_IMAGE_ASPECTS),
+    "gemini-3.1-flash-image-thinking-high": list(ALL_IMAGE_ASPECTS),
 }
 
 # 每个基础模型支持的 imageSize（分辨率）列表
 MODEL_SUPPORTED_SIZES = {
-    "gemini-3.0-pro-image": ["2k", "4k"],
-    "gemini-3.1-flash-image": ["2k", "4k"],
-    "gemini-3.1-flash-lite-image": ["2k", "4k"],
+    "gemini-3.0-pro-image": ["2k", "4k", "8k"],
+    "gemini-3.1-flash-image": ["2k", "4k", "8k"],
+    "gemini-3.1-flash-lite-image": ["2k", "4k", "8k"],
+    "gemini-3.1-flash-image-thinking-low": ["2k", "4k", "8k"],
+    "gemini-3.1-flash-image-thinking-medium": ["2k", "4k", "8k"],
+    "gemini-3.1-flash-image-thinking-high": ["2k", "4k", "8k"],
 }
 
 # imageSize 归一化映射
@@ -89,6 +149,8 @@ IMAGE_SIZE_MAP = {
     "2K": "2k",
     "4k": "4k",
     "4K": "4k",
+    "8k": "8k",
+    "8K": "8k",
     "1080p": "1080p",
     "1080P": "1080p",
     "": "",
@@ -118,6 +180,15 @@ ASPECT_RATIO_FLOAT_MAP = {
     "square": 1.0,
     "four-three": 4 / 3,
     "three-four": 3 / 4,
+    "two-three": 2 / 3,
+    "three-two": 3 / 2,
+    "four-five": 4 / 5,
+    "five-four": 5 / 4,
+    "ultrawide": 21 / 9,
+    "one-four": 1 / 4,
+    "four-one": 4.0,
+    "one-eight": 1 / 8,
+    "eight-one": 8.0,
 }
 
 
@@ -412,6 +483,28 @@ VIDEO_BASE_MODELS = {
 }
 
 
+def _read_value(obj: Any, *keys: str) -> Any:
+    if obj is None:
+        return None
+    if isinstance(obj, dict):
+        for key in keys:
+            if key in obj:
+                return obj.get(key)
+        return None
+
+    for key in keys:
+        if hasattr(obj, key):
+            value = getattr(obj, key, None)
+            if value is not None:
+                return value
+
+    extra = getattr(obj, "__pydantic_extra__", None) or {}
+    for key in keys:
+        if key in extra:
+            return extra.get(key)
+    return None
+
+
 def _extract_generation_params(request) -> Tuple[Optional[str], Optional[str]]:
     """从请求中提取 aspectRatio 和 imageSize 参数。
 
@@ -429,27 +522,6 @@ def _extract_generation_params(request) -> Tuple[Optional[str], Optional[str]]:
             return None
         text = value.strip()
         return text if text else None
-
-    def _read_value(obj: Any, *keys: str) -> Any:
-        if obj is None:
-            return None
-        if isinstance(obj, dict):
-            for key in keys:
-                if key in obj:
-                    return obj.get(key)
-            return None
-
-        for key in keys:
-            if hasattr(obj, key):
-                value = getattr(obj, key, None)
-                if value is not None:
-                    return value
-
-        extra = getattr(obj, "__pydantic_extra__", None) or {}
-        for key in keys:
-            if key in extra:
-                return extra.get(key)
-        return None
 
     def _normalize_aspect_ratio(value: Any) -> Optional[str]:
         raw = _normalize_str(value)
@@ -638,6 +710,219 @@ def _extract_generation_params(request) -> Tuple[Optional[str], Optional[str]]:
     return aspect_ratio, image_size
 
 
+def extract_generation_extras(request: Any) -> Dict[str, Any]:
+    """Extract extended Gemini/Flow generation parameters from a request."""
+    if request is None:
+        return {}
+
+    aspect_ratio, image_size = _extract_generation_params(request)
+
+    def _get_nested_extra_gen_config() -> Optional[Dict[str, Any]]:
+        extra = getattr(request, "__pydantic_extra__", None) or {}
+        if not isinstance(extra, dict):
+            return None
+        gen_raw = extra.get("generationConfig")
+        if isinstance(gen_raw, dict):
+            return gen_raw
+        extra_body = extra.get("extra_body") or extra.get("extraBody")
+        if isinstance(extra_body, dict) and isinstance(extra_body.get("generationConfig"), dict):
+            return extra_body.get("generationConfig")
+        return None
+
+    gen_config = getattr(request, "generationConfig", None)
+    gen_config_raw = _get_nested_extra_gen_config()
+    extra_top = getattr(request, "__pydantic_extra__", None) or {}
+    if not isinstance(extra_top, dict):
+        extra_top = {}
+
+    thinking_level = None
+    segment_edits = None
+    response_mime_type = None
+
+    for cfg in (gen_config, gen_config_raw):
+        if cfg is None:
+            continue
+        if not response_mime_type:
+            raw_mime = _read_value(cfg, "responseMimeType", "response_mime_type")
+            if raw_mime:
+                response_mime_type = str(raw_mime).strip().lower()
+        if not thinking_level:
+            thinking_cfg = _read_value(cfg, "thinkingConfig", "thinking_config")
+            raw_thinking = _read_value(
+                thinking_cfg, "thinkingLevel", "thinking_level"
+            ) or _read_value(cfg, "thinkingLevel", "thinking_level")
+            if raw_thinking:
+                thinking_level = str(raw_thinking).strip().lower()
+        if segment_edits is None:
+            image_cfg = _read_value(cfg, "imageConfig", "image_config")
+            raw_edits = _read_value(
+                image_cfg, "segmentEdits", "segment_edits"
+            ) or _read_value(cfg, "segmentEdits", "segment_edits")
+            if isinstance(raw_edits, list) and raw_edits:
+                segment_edits = raw_edits
+
+    if not thinking_level:
+        raw_thinking = extra_top.get("thinkingLevel") or extra_top.get("thinking_level")
+        if raw_thinking:
+            thinking_level = str(raw_thinking).strip().lower()
+    if segment_edits is None:
+        raw_edits = extra_top.get("segmentEdits") or extra_top.get("segment_edits")
+        if isinstance(raw_edits, list) and raw_edits:
+            segment_edits = raw_edits
+    if not response_mime_type:
+        raw_mime = extra_top.get("responseMimeType") or extra_top.get("response_mime_type")
+        if raw_mime:
+            response_mime_type = str(raw_mime).strip().lower()
+
+    if thinking_level == "med":
+        thinking_level = "medium"
+
+    return {
+        "aspect_ratio": aspect_ratio,
+        "image_size": image_size,
+        "thinking_level": thinking_level,
+        "segment_edits": segment_edits,
+        "response_mime_type": response_mime_type,
+    }
+
+
+_CANONICAL_VIDEO_FAMILIES = ("fast", "quality", "lite")
+_CANONICAL_VEO_MODELS = {f"veo-3.1-{family}" for family in _CANONICAL_VIDEO_FAMILIES}
+_CANONICAL_VEO_EXTEND_MODELS = {
+    f"veo-3.1-{family}-extend" for family in _CANONICAL_VIDEO_FAMILIES
+}
+_VEO_DEFAULT_I2V_MAP = {
+    "fast": {
+        "landscape": "veo_3_1_i2v_s_fast_fl",
+        "portrait": "veo_3_1_i2v_s_fast_portrait_fl",
+    },
+    "quality": {
+        "landscape": "veo_3_1_i2v_s_landscape",
+        "portrait": "veo_3_1_i2v_s_portrait",
+    },
+    "lite": {
+        "landscape": "veo_3_1_i2v_lite_landscape",
+        "portrait": "veo_3_1_i2v_lite_portrait",
+    },
+}
+
+
+def _parse_duration_int(value: Any) -> Optional[int]:
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        parsed = int(round(value))
+        return parsed if parsed > 0 else None
+    text = str(value).strip().rstrip("sS").strip()
+    if text.isdigit():
+        parsed = int(text)
+        return parsed if parsed > 0 else None
+    return None
+
+
+def _extract_duration_seconds(request: Any) -> Optional[int]:
+    """Extract durationSeconds from videoConfig / generationConfig / extra fields."""
+    if request is None:
+        return None
+
+    def _from_container(container: Any) -> Optional[int]:
+        if container is None:
+            return None
+        video_cfg = _read_value(container, "videoConfig", "video_config")
+        for src in (video_cfg, container):
+            val = _read_value(src, "durationSeconds", "duration_seconds", "duration")
+            parsed = _parse_duration_int(val)
+            if parsed is not None:
+                return parsed
+        return None
+
+    gen_config = getattr(request, "generationConfig", None)
+    parsed = _from_container(gen_config)
+    if parsed is not None:
+        return parsed
+
+    extra = getattr(request, "__pydantic_extra__", None) or {}
+    if isinstance(extra, dict):
+        gen_raw = extra.get("generationConfig")
+        if not isinstance(gen_raw, dict):
+            extra_body = extra.get("extra_body") or extra.get("extraBody")
+            if isinstance(extra_body, dict):
+                gen_raw = extra_body.get("generationConfig")
+        parsed = _from_container(gen_raw)
+        if parsed is not None:
+            return parsed
+        parsed = _from_container(extra)
+        if parsed is not None:
+            return parsed
+
+    return None
+
+
+def _resolve_canonical_video_model(
+    model: str,
+    request: Any,
+    model_config: Optional[Dict[str, Any]],
+    images: Any,
+) -> Optional[str]:
+    aspect_ratio, image_size = _extract_generation_params(request) if request else (None, None)
+    if aspect_ratio not in ("landscape", "portrait"):
+        aspect_ratio = _infer_aspect_ratio_from_images(images, video_mode=True)
+    if aspect_ratio not in ("landscape", "portrait"):
+        aspect_ratio = "landscape"
+
+    seconds = _extract_duration_seconds(request)
+    candidate: Optional[str] = None
+
+    if model == "omni-1.2-flash":
+        dur = seconds if (seconds is not None and 3 <= seconds <= 15) else 8
+        candidate = f"omni-1.2-flash-{dur}s-{aspect_ratio}"
+    elif model == "omni-1.2-flash-extend":
+        dur = seconds if (seconds is not None and 3 <= seconds <= 10) else 8
+        candidate = f"omni-1.2-flash-extend-{dur}s-{aspect_ratio}"
+    elif model == "omni-1.1-flash":
+        dur = seconds if seconds in (4, 6, 8, 10) else 8
+        candidate = f"omni-1.1-flash-{dur}s-{aspect_ratio}"
+    elif model in _CANONICAL_VEO_EXTEND_MODELS:
+        family = model.split("-")[2]
+        candidate = f"veo-3.1-{family}-extend-8s-{aspect_ratio}"
+    elif model in _CANONICAL_VEO_MODELS:
+        family = model.rsplit("-", 1)[-1]
+        img_count = len(images) if isinstance(images, (list, tuple)) else 0
+        if img_count >= 3 and family in ("fast", "lite"):
+            candidate = f"veo-3.1-{family}-r2v-8s-{aspect_ratio}"
+        elif family == "quality" and image_size in ("1080p", "4k"):
+            dur = seconds if seconds in (4, 6, 8) else 8
+            orient_part = "_portrait" if aspect_ratio == "portrait" else ""
+            sized_key = (
+                f"veo_3_1_i2v_s{orient_part}_{dur}s_{image_size}"
+                if img_count >= 1
+                else f"veo_3_1_t2v{orient_part}_{dur}s_{image_size}"
+            )
+            if not model_config or sized_key in model_config:
+                candidate = sized_key
+        if candidate is None:
+            if img_count >= 1:
+                if seconds in (4, 6):
+                    candidate = f"veo-3.1-{family}-i2v-{seconds}s-{aspect_ratio}"
+                else:
+                    default_i2v = _VEO_DEFAULT_I2V_MAP[family][aspect_ratio]
+                    if not model_config or default_i2v in model_config:
+                        candidate = default_i2v
+                    else:
+                        candidate = f"veo-3.1-{family}-i2v-6s-{aspect_ratio}"
+            else:
+                dur = seconds if seconds in (4, 6, 8) else 8
+                candidate = f"veo-3.1-{family}-{dur}s-{aspect_ratio}"
+
+    if candidate and (not model_config or candidate in model_config):
+        debug_logger.log_info(
+            f"[MODEL_RESOLVER] 视频模型名转换: {model} → {candidate} "
+            f"(aspectRatio={aspect_ratio}, durationSeconds={seconds or 'default'})"
+        )
+        return candidate
+    return None
+
+
 def resolve_model_name(
     model: str, request=None, model_config: Dict[str, Any] = None, images: Any = None
 ) -> str:
@@ -645,19 +930,38 @@ def resolve_model_name(
 
     如果 model 已经是有效的 MODEL_CONFIG key，直接返回。
     如果 model 是简化名（基础模型名），则根据 generationConfig 中的
-    aspectRatio / imageSize 拼接出完整的内部模型名。
+    aspectRatio / imageSize / responseMimeType 拼接出完整的内部模型名。
 
     Args:
         model: 请求中的模型名
-        request: ChatCompletionRequest 实例（用于提取 generationConfig）
+        request: ChatCompletionRequest / GeminiGenerateContentRequest 实例
         model_config: MODEL_CONFIG 字典（用于验证解析后的模型名）
 
     Returns:
         解析后的内部模型名
     """
+    extras = extract_generation_extras(request) if request else {}
+    if (
+        extras.get("response_mime_type") == "image/svg+xml"
+        and model_config
+        and "gemini-flow-svg" in model_config
+        and model in IMAGE_BASE_MODELS
+    ):
+        return "gemini-flow-svg"
+
     # ────── 图片模型解析 ──────
     if model in IMAGE_BASE_MODELS:
         base = IMAGE_BASE_MODELS[model]
+        if model == "nano-banana-3":
+            think = extras.get("thinking_level")
+            think_map = {
+                "minimal": "gemini-3.1-flash-image",
+                "low": "gemini-3.1-flash-image-thinking-low",
+                "medium": "gemini-3.1-flash-image-thinking-medium",
+                "high": "gemini-3.1-flash-image-thinking-high",
+            }
+            if think in think_map:
+                base = think_map[think]
         aspect_ratio, image_size = (
             _extract_generation_params(request) if request else (None, None)
         )
@@ -705,7 +1009,19 @@ def resolve_model_name(
         )
         return resolved
 
-    # ────── 视频模型解析 ──────
+    # ────── 标准精简视频模型解析 (aspectRatio + durationSeconds + 参考图数量) ──────
+    if (
+        model in _CANONICAL_VEO_MODELS
+        or model in _CANONICAL_VEO_EXTEND_MODELS
+        or model in {"omni-1.2-flash", "omni-1.2-flash-extend", "omni-1.1-flash"}
+    ):
+        resolved_canonical = _resolve_canonical_video_model(
+            model, request, model_config, images
+        )
+        if resolved_canonical:
+            return resolved_canonical
+
+    # ────── 兼容视频基础别名解析 ──────
     if model in VIDEO_BASE_MODELS:
         aspect_ratio, image_size = (
             _extract_generation_params(request) if request else (None, None)
@@ -749,7 +1065,7 @@ def resolve_model_name(
 
 
 def get_base_model_aliases() -> Dict[str, str]:
-    """返回所有简化模型名（别名）及其描述，用于 /v1/models 接口展示。"""
+    """返回标准基础模型名及其能力说明，用于 /v1/models/aliases 接口展示。"""
     aliases = {}
 
     for alias, base in IMAGE_BASE_MODELS.items():
@@ -760,9 +1076,15 @@ def get_base_model_aliases() -> Dict[str, str]:
             desc_parts.append(f"sizes: {', '.join(sizes)}")
         aliases[alias] = f"Image generation (alias) - {'; '.join(desc_parts)}"
 
-    for alias in VIDEO_BASE_MODELS:
-        aliases[alias] = (
-            "Video generation (alias) - supports landscape/portrait via generationConfig"
-        )
-
+    canonical_videos = {
+        "omni-1.2-flash": "Omni 1.2 Flash - supports aspectRatio (16:9/9:16), durationSeconds (3-15), and up to 3 images",
+        "omni-1.2-flash-extend": "Omni 1.2 Flash Extend - supports aspectRatio (16:9/9:16) and durationSeconds (3-10)",
+        "veo-3.1-fast": "Veo 3.1 Fast - supports aspectRatio (16:9/9:16), durationSeconds (4/6/8), I2V and R2V",
+        "veo-3.1-quality": "Veo 3.1 Quality - supports aspectRatio (16:9/9:16), durationSeconds (4/6/8) and I2V",
+        "veo-3.1-lite": "Veo 3.1 Lite - supports aspectRatio (16:9/9:16), durationSeconds (4/6/8), I2V and R2V",
+        "veo-3.1-fast-extend": "Veo 3.1 Fast Extend - supports aspectRatio (16:9/9:16)",
+        "veo-3.1-quality-extend": "Veo 3.1 Quality Extend - supports aspectRatio (16:9/9:16)",
+        "veo-3.1-lite-extend": "Veo 3.1 Lite Extend - supports aspectRatio (16:9/9:16)",
+    }
+    aliases.update(canonical_videos)
     return aliases

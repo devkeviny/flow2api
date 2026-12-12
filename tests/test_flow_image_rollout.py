@@ -102,26 +102,35 @@ class ImageModelCatalogTests(unittest.TestCase):
             name: entry
             for name, entry in MODEL_CONFIG.items()
             if name.startswith(primary_prefix)
+            and not name.startswith("gemini-3.1-flash-image-thinking-")
         }
         lite = {
             name: entry
             for name, entry in MODEL_CONFIG.items()
             if name.startswith(lite_prefix)
         }
-        self.assertEqual(len(primary), 15)
-        self.assertEqual(len(lite), 15)
+        self.assertEqual(len(primary), 56)
+        self.assertEqual(len(lite), 56)
         for name, entry in primary.items():
             counterpart = lite[name.replace(primary_prefix, lite_prefix, 1)]
             self.assertEqual(entry["model_name"], "BELUGA")
             self.assertEqual(counterpart["model_name"], "HARBOR_SEAL")
             self.assertEqual(entry["aspect_ratio"], counterpart["aspect_ratio"])
             self.assertEqual(entry.get("upsample"), counterpart.get("upsample"))
-            self.assertTrue(entry["listed"])
-            self.assertTrue(counterpart["listed"])
+            self.assertFalse(entry["listed"])
+            self.assertFalse(counterpart["listed"])
         openai = {entry["id"] for entry in _get_openai_model_catalog()}
         gemini = _get_gemini_model_catalog()
-        self.assertTrue(set(primary) | set(lite) <= openai)
-        self.assertTrue(set(primary) | set(lite) <= set(gemini))
+        self.assertIn("nano-banana-3", openai)
+        self.assertIn("gemini-3.1-flash-image", openai)
+        self.assertIn("gemini-3.1-flash-lite-image", openai)
+        self.assertIn("gemini-3.0-pro-image", openai)
+        self.assertIn("nano-banana-3", gemini)
+        self.assertIn("gemini-3.1-flash-image", gemini)
+        self.assertIn("gemini-3.1-flash-lite-image", gemini)
+        self.assertIn("gemini-3.0-pro-image", gemini)
+        self.assertTrue((set(primary) | set(lite)).isdisjoint(openai))
+        self.assertTrue((set(primary) | set(lite)).isdisjoint(set(gemini)))
         self.assertEqual(
             MODEL_CONFIG["gemini-3.0-pro-image-landscape"]["model_name"], "GEM_PIX_2"
         )
@@ -133,7 +142,14 @@ class ImageModelCatalogTests(unittest.TestCase):
                 for entry in MODEL_CONFIG.values()
                 if entry["type"] == "image"
             },
-            {"BELUGA", "HARBOR_SEAL", "GEM_PIX_2"},
+            {
+                "BELUGA",
+                "BELUGA_THINKING_LOW",
+                "BELUGA_THINKING_MED",
+                "BELUGA_THINKING_HIGH",
+                "HARBOR_SEAL",
+                "GEM_PIX_2",
+            },
         )
         for name in (
             "imagen-4.0-generate-preview-landscape",
